@@ -41,7 +41,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -168,13 +170,14 @@ fun SwitchRow(@DrawableRes icon: Int, title: String, sub: String? = null, on: Bo
 }
 
 @Composable
-fun Field(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, keyboard: KeyboardType = KeyboardType.Text, secret: Boolean = false, hint: String? = null) {
+fun Field(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, keyboard: KeyboardType = KeyboardType.Text, secret: Boolean = false, hint: String? = null, onDone: (() -> Unit)? = null) {
     var show by remember { mutableStateOf(false) }
     OutlinedTextField(
         value, onChange, modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true, shape = RoundedCornerShape(8.dp),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LocalAccent.current, focusedLabelColor = LocalAccent.current, cursorColor = LocalAccent.current),
         placeholder = hint?.let { { Text(it) } },
-        keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else keyboard, autoCorrectEnabled = keyboard == KeyboardType.Text && !secret),
+        keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else keyboard, autoCorrectEnabled = keyboard == KeyboardType.Text && !secret, imeAction = if (onDone != null) ImeAction.Done else ImeAction.Next),
+        keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }) else KeyboardActions.Default,
         visualTransformation = if (secret && !show) PasswordVisualTransformation() else VisualTransformation.None,
         trailingIcon = if (secret) { { IconBtn(if (show) R.drawable.ic_eye_off else R.drawable.ic_eye, if (show) "Ẩn mật khẩu" else "Hiện mật khẩu", size = 22.dp) { show = !show } } } else null,
     )

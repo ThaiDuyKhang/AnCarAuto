@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -84,6 +85,18 @@ fun LoginScreen(gate: Boolean = false) {
     var busy by remember { mutableStateOf(false) }
     var err by remember { mutableStateOf<String?>(null) }
     var forgot by remember { mutableStateOf(false) }
+    val hide = LocalSoftwareKeyboardController.current
+    fun submit() {
+        if (busy || email.isBlank() || pw.isEmpty()) return
+        hide?.hide()
+        if (creating && pw.length < 8) { err = "Mật khẩu cần ít nhất 8 ký tự"; return }
+        busy = true; err = null
+        scope.launch {
+            try { Cloud.signIn(email, pw, if (creating) name else null); if (!gate) Nav.reset() }
+            catch (e: CancellationException) { throw e }
+            catch (e: Exception) { err = e.message ?: "Không đăng nhập được" } finally { busy = false }
+        }
+    }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp, 12.dp, 24.dp, 24.dp), Arrangement.spacedBy(16.dp)) {
         if (!gate) Box(Modifier.padding(start = 0.dp)) { IconBtn(R.drawable.ic_arrow_left, "Quay lại") { Nav.back() } }
         Box(Modifier.padding(top = if (gate) 48.dp else 4.dp).size(64.dp).clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.primary), Alignment.Center) { Ic(R.drawable.ic_play_fill, size = 30.dp, tint = MaterialTheme.colorScheme.onPrimary) }
@@ -91,18 +104,10 @@ fun LoginScreen(gate: Boolean = false) {
         Text("Đăng nhập để giữ nguồn, kênh yêu thích, lịch sử và cài đặt trên mọi máy.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (creating) Field("Tên của bạn", name, { name = it })
         Field("Email", email, { email = it }, keyboard = KeyboardType.Email)
-        Field("Mật khẩu", pw, { pw = it }, secret = true)
+        Field("Mật khẩu", pw, { pw = it }, secret = true, onDone = { submit() })
         if (creating) Text("Ít nhất 8 ký tự. Nguồn phát được mã hoá bằng mật khẩu này, máy chủ không đọc được, nên hãy nhớ kỹ.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         ErrorText(err)
-        BigButton(if (creating) "Tạo tài khoản" else "Đăng nhập", busy, email.isNotBlank() && pw.isNotEmpty()) {
-            if (creating && pw.length < 8) { err = "Mật khẩu cần ít nhất 8 ký tự"; return@BigButton }
-            busy = true; err = null
-            scope.launch {
-                try { Cloud.signIn(email, pw, if (creating) name else null); if (!gate) Nav.reset() }
-                catch (e: CancellationException) { throw e }
-                catch (e: Exception) { err = e.message ?: "Không đăng nhập được" } finally { busy = false }
-            }
-        }
+        BigButton(if (creating) "Tạo tài khoản" else "Đăng nhập", busy, email.isNotBlank() && pw.isNotEmpty()) { submit() }
         if (cfg.on("register")) OutlinedButton({ creating = !creating; err = null }, Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) { Text(if (creating) "Tôi đã có tài khoản" else "Tạo tài khoản mới") }
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
             if (!creating) TextButton({ forgot = true }) { Text("Quên mật khẩu?", color = LocalAccent.current) }

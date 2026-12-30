@@ -101,7 +101,8 @@ def edits(*v):
         e = [x for x in nodes() if x.get("class") == "android.widget.EditText"]
         if i < len(e): tap(e[i]); adb("shell", "input", "text", t)
         else: fails.append(f"thiếu ô nhập {i}")
-    adb("shell", "input", "keyevent", "111"); time.sleep(1)
+    if "mInputShown=true" in adb("shell", "dumpsys", "input_method"): adb("shell", "input", "keyevent", "4")
+    time.sleep(1.5)
 
 
 def start(): adb("shell", "am", "start", "-n", f"{PKG}/.MainActivity"); time.sleep(8)
