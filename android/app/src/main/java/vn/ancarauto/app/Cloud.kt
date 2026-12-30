@@ -26,30 +26,32 @@ object Cloud {
         if (name != null) b.put("name", name.trim())
         val r = Net.api(if (name != null) "/api/register" else "/api/login", b, "")
         Store.signIn(r.getString("token"), mail, r.getJSONObject("user").text("name"), k.enc)
-        sync()
-        Catalog.refresh()
+        // Màn đăng nhập đóng ngay sau dòng trên và kéo theo việc của nó, nên phần tải dữ liệu chạy ở scope của app
+        scope.launch { sync(); Catalog.refresh() }
     }
 
     suspend fun signOut() {
         runCatching { sync() }
         runCatching { Net.api("/api/logout", JSONObject()) }
         Store.sourceList.forEach { Catalog.forget(it.id) }
+        Playback.stop()
         Store.signOut(wipe = true)
-        Catalog.refresh()
+        scope.launch { Catalog.refresh() }
     }
 
     suspend fun changePassword(old: String, new: String) {
         val (a, b) = withContext(Dispatchers.Default) { Crypto.derive(Store.email, old) to Crypto.derive(Store.email, new) }
         Net.api("/api/password", JSONObject().put("oldKey", a.auth).put("newKey", b.auth))
         Store.changeEnc(b.enc)
-        sync()
+        scope.launch { sync() }
     }
 
     suspend fun deleteAccount(password: String) {
         val k = withContext(Dispatchers.Default) { Crypto.derive(Store.email, password) }
         Net.api("/api/delete-account", JSONObject().put("key", k.auth))
+        Playback.stop()
         Store.signOut(wipe = true)
-        Catalog.refresh()
+        scope.launch { Catalog.refresh() }
     }
 
     // ---------------- đồng bộ ----------------
