@@ -1,0 +1,18 @@
+// Cloudflare Worker cho AnCarAuto: API + trang admin + trang tải APK.
+// D1 không cần ghi database_id: lần deploy đầu Wrangler tự tạo, bảng do Worker tự tạo ở request đầu tiên.
+{
+  "name": "ancarauto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "ancarauto.thaiduykhang.com", "custom_domain": true }],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // Chỉ /api/* mới chạy Worker và tính vào 100.000 lượt/ngày; file tĩnh thì miễn phí.
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "ancarauto" }],
+  // 3 giờ sáng giờ Việt Nam: dọn nhật ký, phiên đăng nhập hết hạn
+  "triggers": { "crons": ["0 20 * * *"] },
+  "observability": { "enabled": true }
+}

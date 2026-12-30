@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AnCarAuto: xem truyền hình và video của bạn trên Android</title>
+<meta name="description" content="Trình phát M3U và Xtream cho Android, có chế độ xe với nút lớn. App không kèm sẵn kênh hay phim.">
+<link rel="icon" href="/favicon.svg"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"><link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/site.css">
+</head>
+<body class="site">
+<div class="wrap">
+<header class="top"><img class="logo" src="/favicon.svg" alt=""><span id="name">AnCarAuto</span></header>
+<main>
+<section class="hero">
+<div>
+<h1>Truyền hình và video của bạn, trên điện thoại và trên xe</h1>
+<p class="lead">Thêm danh sách M3U, tài khoản Xtream hoặc video trong máy rồi xem ngay. App không kèm sẵn kênh hay phim.</p>
+<a class="dl" id="dl" href="#cai" hidden><svg class="i"><use href="/icons.svg#download"/></svg>Tải APK cho Android</a>
+<p id="ver" class="ver">Đang kiểm tra phiên bản…</p>
+</div>
+<div class="car" aria-hidden="true">
+<div class="ct"><svg class="i"><use href="/icons.svg#car"/></svg>Chế độ xe</div>
+<div class="cg"><div><b class="c1">T24</b>Tin 24</div><div><b class="c2">S1</b>Sân Cỏ 1</div><div><b class="c3">PX</b>Phim Xưa</div><div><b class="c4">NH</b>Nhạc Sáng</div></div>
+<div class="cp"><svg><use href="/icons.svg#skip-back"/></svg><span><svg><use href="/icons.svg#pause"/></svg></span><svg><use href="/icons.svg#skip-forward"/></svg></div>
+</div>
+</section>
+<section id="cai"><h2>Cài trong ba bước</h2>
+<ol class="steps">
+<li><h3>Tải tệp APK</h3><p>Mở trang này bằng điện thoại Android rồi bấm nút tải.</p></li>
+<li><h3>Cho phép cài</h3><p>Khi máy hỏi, bật quyền cài ứng dụng cho trình duyệt.</p></li>
+<li><h3>Thêm nguồn</h3><p>Dán đường dẫn M3U hoặc nhập tài khoản Xtream của bạn.</p></li>
+</ol></section>
+<section id="new" hidden><h2>Có gì mới</h2><p id="notes" class="notes"></p><p class="sha">Mã kiểm tra SHA-256: <code id="sha"></code></p></section>
+</main>
+<footer>App chỉ là trình phát. Hãy dùng nguồn mà bạn có quyền xem.</footer>
+</div>
+<script src="/site.js" type="module"></script>
+</body></html>
