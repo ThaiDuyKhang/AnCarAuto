@@ -44,6 +44,7 @@ jobs:
   smoke:
     needs: build
     runs-on: ubuntu-latest
+    permissions: { contents: write }
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -64,3 +65,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: shots }
+      # Ảnh chụp để xem lại: nhánh ci-shots chỉ giữ lần chạy mới nhất
+      - name: Lưu ảnh ra nhánh ci-shots
+        if: always() && github.ref == 'refs/heads/main'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          [ -d shots ] || exit 0
+          cd shots && git init -q -b ci-shots && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Ảnh thử ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-shots

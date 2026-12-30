@@ -56,8 +56,10 @@ def tap(e):
 
 def find(t, tries=8):
     for _ in range(tries):
-        for e in nodes():
-            if t in (e.get("text") or "") or t in (e.get("content-desc") or ""): return e
+        ns = nodes()
+        for ok in (lambda v: v == t, lambda v: t in v):  # khớp trọn chữ trước, rồi mới khớp một phần
+            for e in ns:
+                if ok(e.get("text") or "") or ok(e.get("content-desc") or ""): return e
         time.sleep(1.5)
     fails.append(f"không thấy: {t}"); print("THIẾU", t, flush=True); shot("thieu"); return None
 
