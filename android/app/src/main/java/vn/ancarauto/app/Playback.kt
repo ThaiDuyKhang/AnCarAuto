@@ -22,9 +22,11 @@ import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 
@@ -101,7 +103,7 @@ object Playback {
                 Player.STATE_READY -> ready()
                 Player.STATE_ENDED -> {
                     val c = channel ?: return
-                    if (c.kind == Kind.LIVE) fail("luồng bị ngắt")
+                    if (isLive) fail("luồng bị ngắt")
                     else { save(force = true); if (Store.flag("autonext", false) && queue.lastOrNull()?.id != c.id) step(1) }
                 }
                 else -> Unit
@@ -139,7 +141,7 @@ object Playback {
         val good = goodUrl[c.id]
         if (good != null) idx = c.streams.indexOfFirst { it.url == good }.coerceAtLeast(0)
         val old = Store.history[c.id]
-        pendingSeek = if (c.kind == Kind.LIVE || old == null) 0L else old.optLong("p").let { if (old.optLong("u") - it < 30_000) 0L else it }
+        pendingSeek = if (old == null) 0L else old.optLong("p").let { if (old.optLong("u") - it < 30_000) 0L else it }
         Store.remember(c, pendingSeek, old?.optLong("u") ?: 0L)
         runCatching { App.ctx.startService(Intent(App.ctx, PlaybackService::class.java)) }
         open()
@@ -226,11 +228,19 @@ object Playback {
                 .setArtworkUri(c.logo.takeIf { it.startsWith("http") }?.let { Uri.parse(it) }).build(),
         ).build()
         player.setMediaSource(
-            DefaultMediaSourceFactory(DefaultDataSource.Factory(App.ctx, http)).setLoadErrorHandlingPolicy(DefaultLoadErrorHandlingPolicy(6)).createMediaSource(item),
+            DefaultMediaSourceFactory(DefaultDataSource.Factory(App.ctx, http)).setLoadErrorHandlingPolicy(Retry).createMediaSource(item),
         )
         player.prepare()
         player.playWhenReady = true
         h.postDelayed(watchdog, FIRST_FRAME)
+    }
+
+    /** Mạng chập chờn thì thử lại nhiều lần; nguồn trả về 4xx (đã tắt, bị chặn) thì báo ngay. */
+    private object Retry : DefaultLoadErrorHandlingPolicy(6) {
+        override fun getRetryDelayMsFor(info: LoadErrorHandlingPolicy.LoadErrorInfo): Long {
+            val code = (info.exception as? HttpDataSource.InvalidResponseCodeException)?.responseCode ?: 0
+            return if (code in 400..499 && !worked) C.TIME_UNSET else super.getRetryDelayMsFor(info)
+        }
     }
 
     private fun ready() {
@@ -241,8 +251,9 @@ object Playback {
         // Chỉ xoá số lần nối lại khi đã chạy ổn 20 giây, tránh nối lại mãi một nguồn chập chờn
         h.postDelayed({ if (channel === c && isPlaying) reconnects = 0 }, 20_000)
         goodUrl[c.id] = c.streams[idx].url
-        isLive = c.kind == Kind.LIVE || player.isCurrentMediaItemLive
         duration = player.duration.takeIf { it != C.TIME_UNSET } ?: 0L
+        // Danh sách M3U hay lẫn video thường vào nhóm kênh: có thời lượng cố định thì cho tua
+        isLive = player.isCurrentMediaItemLive || (c.kind == Kind.LIVE && duration == 0L)
         if (pendingSeek > 0 && !isLive) player.seekTo(pendingSeek)
         pendingSeek = 0
     }
@@ -250,7 +261,7 @@ object Playback {
     private fun fail(why: String) {
         val c = channel ?: return
         listOf(watchdog, stall).forEach { h.removeCallbacks(it) }
-        if (c.kind != Kind.LIVE) pendingSeek = maxOf(pendingSeek, player.currentPosition)
+        if (!isLive) pendingSeek = maxOf(pendingSeek, player.currentPosition)
         player.stop()
         when {
             worked && reconnects < 4 -> { reconnects++; buffering = true; status = "Mất tín hiệu, đang nối lại (lần $reconnects)"; h.postDelayed(retry, 1200L * reconnects) }

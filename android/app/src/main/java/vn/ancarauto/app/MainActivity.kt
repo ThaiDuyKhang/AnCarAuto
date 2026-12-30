@@ -30,7 +30,6 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,6 +66,7 @@ import vn.ancarauto.app.ui.PlayerScreen
 import vn.ancarauto.app.ui.SearchScreen
 import vn.ancarauto.app.ui.SettingsScreen
 import vn.ancarauto.app.ui.SourcesScreen
+import vn.ancarauto.app.ui.TextButton
 import vn.ancarauto.app.ui.isDark
 
 class MainActivity : ComponentActivity() {

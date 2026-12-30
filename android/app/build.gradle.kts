@@ -33,6 +33,8 @@ android {
         }
     }
     buildTypes {
+        // Bản debug trỏ được vào máy chủ thử: -Papi=http://10.0.2.2:8799
+        debug { (project.findProperty("api") as String?)?.let { buildConfigField("String", "API", "\"$it\"") } }
         release {
             isMinifyEnabled = false
             // Chưa có khoá thật thì ký bằng khoá debug để cài thử được

@@ -48,7 +48,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -171,13 +170,6 @@ fun PlayerScreen() {
             CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             if (Playback.status.isNotEmpty()) Text(Playback.status, color = Color.White)
         }
-        Playback.error?.let { e ->
-            Column(Modifier.align(Alignment.Center).padding(32.dp), Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally) {
-                Ic(R.drawable.ic_triangle_alert, size = 34.dp, tint = Color.White)
-                Text(e, color = Color.White, textAlign = TextAlign.Center)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { TextButton({ Playback.resume() }) { Text("Thử lại", color = MaterialTheme.colorScheme.primary) }; if (Playback.queue.size > 1) TextButton({ Playback.step(1) }) { Text("Kênh kế tiếp", color = MaterialTheme.colorScheme.primary) } }
-            }
-        }
         AnimatedVisibility(ctl, enter = fadeIn(), exit = fadeOut()) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .5f)).windowInsetsPadding(WindowInsets.displayCutout).padding(8.dp)) {
                 if (locked) IconBtn(R.drawable.ic_unlock, "Mở khoá màn hình", Modifier.align(Alignment.TopEnd), tint = Color.White) { locked = false }
@@ -202,7 +194,7 @@ fun PlayerScreen() {
                     Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()) {
                         if (!Playback.isLive && Playback.duration > 0) SeekRow { touch++ }
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (Playback.isLive) Text("Trực tiếp", Modifier.padding(start = 8.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFBA1A1A)).padding(10.dp, 5.dp), color = Color.White, style = MaterialTheme.typography.labelLarge)
+                            if (Playback.isLive && Playback.error == null) Text("Trực tiếp", Modifier.padding(start = 8.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFBA1A1A)).padding(10.dp, 5.dp), color = Color.White, style = MaterialTheme.typography.labelLarge)
                             Spacer(Modifier.weight(1f))
                             if (Playback.tracks.groups.count { it.type == C.TRACK_TYPE_AUDIO } > 1) IconBtn(R.drawable.ic_audio_lines, "Đường tiếng", tint = Color.White) { menu = "audio" }
                             if (Playback.tracks.groups.any { it.type == C.TRACK_TYPE_TEXT }) IconBtn(R.drawable.ic_captions, "Phụ đề", tint = Color.White) { menu = "text" }
@@ -213,6 +205,13 @@ fun PlayerScreen() {
                         }
                     }
                 }
+            }
+        }
+        Playback.error?.let { e ->
+            Column(Modifier.align(Alignment.Center).padding(32.dp), Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally) {
+                Ic(R.drawable.ic_triangle_alert, size = 34.dp, tint = Color.White)
+                Text(e, color = Color.White, textAlign = TextAlign.Center)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { TextButton({ Playback.resume() }) { Text("Thử lại", color = MaterialTheme.colorScheme.primary) }; if (Playback.queue.size > 1) TextButton({ Playback.step(1) }) { Text("Kênh kế tiếp", color = MaterialTheme.colorScheme.primary) } }
             }
         }
         if (hint.isNotEmpty()) Text(hint, Modifier.align(Alignment.TopCenter).padding(top = 64.dp).clip(CircleShape).background(Color(0xCC261D17)).padding(18.dp, 10.dp), color = Color.White)

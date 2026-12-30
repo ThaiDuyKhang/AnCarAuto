@@ -19,11 +19,13 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -170,6 +172,7 @@ fun Field(label: String, value: String, onChange: (String) -> Unit, modifier: Mo
     var show by remember { mutableStateOf(false) }
     OutlinedTextField(
         value, onChange, modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true, shape = RoundedCornerShape(8.dp),
+        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LocalAccent.current, focusedLabelColor = LocalAccent.current, cursorColor = LocalAccent.current),
         placeholder = hint?.let { { Text(it) } },
         keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else keyboard, autoCorrectEnabled = keyboard == KeyboardType.Text && !secret),
         visualTransformation = if (secret && !show) PasswordVisualTransformation() else VisualTransformation.None,
@@ -179,6 +182,11 @@ fun Field(label: String, value: String, onChange: (String) -> Unit, modifier: Mo
 
 @Composable
 fun GapW(w: Int) = Spacer(Modifier.width(w.dp))
+
+/** Nút chữ của Material dùng màu chính, quá nhạt trên nền sáng; ở đây dùng màu nhấn đậm hơn. */
+@Composable
+fun TextButton(onClick: () -> Unit, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) =
+    androidx.compose.material3.TextButton(onClick, enabled = enabled, colors = ButtonDefaults.textButtonColors(contentColor = LocalAccent.current), content = content)
 
 fun clock(ms: Long): String {
     val s = ms / 1000

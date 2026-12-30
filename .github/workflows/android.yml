@@ -29,9 +29,11 @@ jobs:
           ANCAR_KEYSTORE_PASSWORD: ${{ secrets.ANCAR_KEYSTORE_PASSWORD }}
           ANCAR_KEY_ALIAS: ${{ secrets.ANCAR_KEY_ALIAS }}
           ANCAR_KEY_PASSWORD: ${{ secrets.ANCAR_KEY_PASSWORD }}
-        run: ./gradlew testReleaseUnitTest assembleRelease --no-daemon --stacktrace
+        run: ./gradlew testReleaseUnitTest assembleRelease assembleDebug -Papi=http://10.0.2.2:8799 --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: 'android/app/build/outputs/apk/release/*.apk' }
+      - uses: actions/upload-artifact@v4
+        with: { name: apk-test, path: 'android/app/build/outputs/apk/debug/*.apk' }
       # Chỉ bản ký bằng khoá thật trên nhánh main mới lên Releases; bản thử nằm trong Artifacts
       - name: Đưa lên Releases
         if: env.HAS_KEY == 'true' && github.ref == 'refs/heads/main'
@@ -49,7 +51,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: apk, path: apk }
+        with: { name: apk-test, path: apk }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Máy chủ thử
+        working-directory: worker
+        run: |
+          npm ci
+          nohup npx wrangler dev --port 8799 --ip 0.0.0.0 --local > /tmp/worker.log 2>&1 &
+          for i in $(seq 60); do curl -sf localhost:8799/api/config && break; sleep 1; done
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm

@@ -24,13 +24,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -103,7 +103,7 @@ fun LoginScreen(gate: Boolean = false) {
                 catch (e: Exception) { err = e.message ?: "Không đăng nhập được" } finally { busy = false }
             }
         }
-        if (cfg.on("register")) OutlinedButton({ creating = !creating; err = null }, Modifier.fillMaxWidth().height(52.dp)) { Text(if (creating) "Tôi đã có tài khoản" else "Tạo tài khoản mới") }
+        if (cfg.on("register")) OutlinedButton({ creating = !creating; err = null }, Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) { Text(if (creating) "Tôi đã có tài khoản" else "Tạo tài khoản mới") }
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
             if (!creating) TextButton({ forgot = true }) { Text("Quên mật khẩu?", color = LocalAccent.current) }
             if (gate && cfg.on("guest")) TextButton({ Store.asGuest() }) { Text("Dùng không cần tài khoản", color = LocalAccent.current) }
